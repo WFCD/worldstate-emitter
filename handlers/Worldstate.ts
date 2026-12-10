@@ -1,6 +1,6 @@
 import type EventEmitter from 'node:events';
 
-import wsData from 'warframe-worldstate-data';
+import type { Locale } from 'warframe-worldstate-data';
 import type WorldState from 'warframe-worldstate-parser';
 import type { Logger } from 'winston';
 import parseNew from '@/handlers/events/parse';
@@ -10,7 +10,6 @@ import { lastUpdated, logger } from '@/utilities';
 import Cache from '@/utilities/Cache';
 import WSCache from '@/utilities/WSCache';
 
-const { locales } = wsData;
 const debugEvents = ['arbitration', 'kuva', 'nightwave'];
 
 interface ParseEventsPacket {
@@ -30,6 +29,7 @@ export default class Worldstate {
   #wsRawCache?: Cache;
   #kuvaCache?: Cache;
   #sentientCache?: Cache;
+  #locales: readonly Locale[] = [];
 
   /**
    * Set up listening for specific platform and locale if provided.
@@ -65,9 +65,13 @@ export default class Worldstate {
    * Set up emitting raw worldstate data
    */
   async setUpRawEmitters(): Promise<void> {
+    // Peer is ESM with top-level await. Dynamic import keeps require() of this package from
+    // hitting ERR_REQUIRE_ASYNC_MODULE. See https://github.com/WFCD/worldstate-emitter/issues/636
+    const { default: wsData } = await import('warframe-worldstate-data');
+    this.#locales = wsData.locales;
     this.#worldStates = {};
 
-    for await (const locale of locales) {
+    for await (const locale of this.#locales) {
       if (!this.#locale || this.#locale === locale) {
         this.#worldStates[locale] = new WSCache({
           language: locale,
@@ -87,7 +91,7 @@ export default class Worldstate {
     /* when the raw emits happen, parse them and store them on parsed worldstate caches */
     this.#emitter.on('ws:update:raw', ({ data }: { data: string }) => {
       this.#logger.debug('ws:update:raw - updating locales data');
-      locales.forEach((locale) => {
+      this.#locales.forEach((locale) => {
         if (!this.#locale || this.#locale === locale) {
           this.#worldStates[locale].data = data;
         }

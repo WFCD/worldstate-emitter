@@ -1,7 +1,7 @@
 import type EventEmitter from 'node:events';
 import type { Locale } from 'warframe-worldstate-data';
+import type WorldState from 'warframe-worldstate-parser';
 import type { Dependency } from 'warframe-worldstate-parser';
-import WorldState from 'warframe-worldstate-parser';
 import type { Logger } from 'winston';
 import { logger } from '@/utilities';
 import type CronCache from '@/utilities/Cache';
@@ -78,7 +78,9 @@ export default class WSCache {
 
     let t: WorldState | undefined;
     try {
-      t = await WorldState.build(newData, deps);
+      // Parser ships ESM-only exports (no require condition). import() works from the CJS build.
+      const { default: Parser } = await import('warframe-worldstate-parser');
+      t = await Parser.build(newData, deps);
       if (!t?.timestamp) return;
     } catch (err) {
       this.#logger.warn(`Error parsing worldstate data for ${this.#language}: ${err}`);

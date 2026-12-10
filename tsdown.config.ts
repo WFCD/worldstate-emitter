@@ -8,7 +8,7 @@ export default defineConfig({
     let dts = '.d.ts';
     switch (context.format) {
       case 'cjs':
-        js = '.js';
+        js = '.cjs';
         dts = '.d.cts';
         break;
       case 'es':
