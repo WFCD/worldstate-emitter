@@ -60,7 +60,7 @@
     "test:integration": "LOG_LEVEL=silent mocha --config .mocharc.integration.yml"
   },
   "dependencies": {
-    "cron": "^4.4.0",
+    "cron": "^5.0.0",
     "rss-feed-emitter": "^4.0.0",
     "sanitize-html": "^2.17.0"
   },
