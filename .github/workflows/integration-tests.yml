@@ -25,7 +25,7 @@ jobs:
           cache: 'npm'
 
       - name: Setup WireGuard
-        uses: niklaskeerl/easy-wireguard-action@fdecd3aabde0060ec80f89aa03070ae0705fedba # v2
+        uses: niklaskeerl/easy-wireguard-action@bc917cda16b01dbddbf4571e922ef9799840d304 # v3
         with:
           WG_CONFIG_FILE: ${{ secrets.WG_CONFIG }}
       - name: Install dependencies
